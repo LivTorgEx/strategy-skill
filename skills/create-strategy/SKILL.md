@@ -15,7 +15,7 @@ Strategy legs can run QuantFlow bot programs directly; WASM modules are optional
 
 ### 1. Clarify the requested version
 
-Confirm the target strategy, version name, intended legs, each leg's provider and QuantFlow program, margin mode and leverage, and any bot actions, workflow signal actions, API-key requirements, or optional WASM modules. A QuantFlow-only leg needs no WASM build, module binding, or `module.start` declaration. Keep leg actions separate from version-level signal settings.
+Confirm the target strategy, version name, intended legs, each leg's QuantFlow program, margin mode and leverage, and any bot actions, workflow signal actions, API-key requirements, or optional WASM modules. A QuantFlow-only leg needs no WASM build, module binding, or `module.start` declaration. Keep leg actions separate from version-level signal settings.
 
 ### 2. Inspect the owned strategy
 
@@ -45,7 +45,6 @@ Example shape (replace placeholders with the user's actual configuration):
     {
       "leg_key": "btc_perp",
       "name": "BTC Perpetual",
-      "provider_code": "<provider code>",
       "program": {
         "schema": "quantflow_bot_v1",
         "program": "<complete QuantFlow bot program>"
@@ -59,7 +58,7 @@ Example shape (replace placeholders with the user's actual configuration):
 }
 ```
 
-Each leg requires `leg_key`, `name`, `provider_code`, and `program`. A leg's `program` must be a complete `quantflow_bot_v1` object. Use the current QuantFlow syntax and required `fn main()` entry point. `margin_mode` and `margin_leverage` default to `Cross` and `20` if omitted.
+Each leg requires `leg_key`, `name`, and `program`. Do not pass `provider_code` on a leg: the leg's `provider_code` is read-only and derived from its linked API-key requirement (`strategy_version_api_key_requirement_id`), and it is `null` when the leg has no requirement or the requirement allows any provider. To restrict a leg to one provider, link it to an API-key requirement whose `provider_code` is set. A leg's `program` must be a complete `quantflow_bot_v1` object. Use the current QuantFlow syntax and required `fn main()` entry point. `margin_mode` and `margin_leverage` default to `Cross` and `20` if omitted.
 
 `actions` defines bot actions for that leg. `signal_settings` defines strategy-version signal actions; workflow signal triggers must use an exact code defined there. These are separate configurations.
 
@@ -112,7 +111,7 @@ Use `update_strategy_version` with `version_id` to change version metadata or re
 
 Use `update_strategy_version_leg` with `leg_id` to change a leg. Omit fields to preserve them. A supplied `program`, `actions`, or `modules` replaces that complete field; when changing `module.start` aliases, update the full `program` and `modules` together. Module aliases must match the top-level `module.start("alias")` declarations, and each `module_build_id` must refer to a successful build owned by the strategy owner.
 
-API-key requirements are version-scoped. Use `strategy.api_key_requirement.list/create/update/delete` to manage them, then link a requirement to a leg with `strategy_version_api_key_requirement_id`. A linked requirement must belong to the same version, and its provider restriction must match the leg.
+API-key requirements are version-scoped. Use `strategy.api_key_requirement.list/create/update/delete` to manage them, then link a requirement to a leg with `strategy_version_api_key_requirement_id`. A linked requirement must belong to the same version. The leg's read-only `provider_code` is derived from the linked requirement's `provider_code`; it becomes `null` when the link is cleared or the requirement allows any provider. Without a provider restriction, the leg's bot symbol and bound API key determine the provider.
 
 ### 5. Review the saved version
 

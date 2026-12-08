@@ -204,7 +204,6 @@ The following object is one item in `create_strategy_version.legs`:
 {
   "leg_key": "eth_power",
   "name": "ETH Power",
-  "provider_code": "<provider code>",
   "program": {
     "schema": "quantflow_bot_v1",
     "program": "module.start(\"eth_power\")\nfn main():\n    return null"
@@ -217,6 +216,8 @@ The following object is one item in `create_strategy_version.legs`:
   ]
 }
 ```
+
+Legs take no `provider_code` input; a leg's `provider_code` is read-only and derived from its linked API-key requirement (`strategy_version_api_key_requirement_id`), or `null` when any provider is allowed.
 
 Every leg program must define an unannotated `fn main()` entry point. `module.start` remains a top-level statement. Aliases must be unique, lowercase, start with a letter, and contain only lowercase letters, digits, or underscores (maximum 64 characters). The `modules` aliases must exactly match all `module.start` declarations in that leg's program. `module_build_id` is the ID returned by `submit_module_wasm` or `list_module_builds`, not the repository ID or version string. The build must have status `Success` and belong to the strategy owner.
 
